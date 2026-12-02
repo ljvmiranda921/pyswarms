@@ -341,12 +341,26 @@ def plot_surface(
         # If ax is default, then create new plot. Set-up the figure, the
         # axis, and the plot element that we want to animate
         if canvas is None:
-            fig, ax = plt.subplots(1, 1, figsize=designer.figsize)
+            fig, ax = plt.subplots(
+                1,
+                1,
+                figsize=designer.figsize,
+                subplot_kw={"projection": "3d"},
+            )
         else:
             fig, ax = canvas
-
-        # Initialize 3D-axis
-        ax = Axes3D(fig)
+            if not isinstance(ax, Axes3D):
+                subplotspec = (
+                    ax.get_subplotspec()
+                    if hasattr(ax, "get_subplotspec")
+                    else None
+                )
+                if ax is not None:
+                    ax.remove()
+                if subplotspec is not None:
+                    ax = fig.add_subplot(subplotspec, projection="3d")
+                else:
+                    ax = fig.add_subplot(1, 1, 1, projection="3d")
 
         n_iters = len(pos_history)
 
