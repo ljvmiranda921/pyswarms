@@ -52,6 +52,25 @@ class TestGenerateSwarm(object):
         with pytest.raises(ValueError):
             P.generate_swarm(n_particles=2, dimensions=3, bounds=bounds)
 
+    @pytest.mark.parametrize(
+        "bounds",
+        [
+            ([-1e308, -1e308, -1e308], [1e308, 1e308, 1e308]),
+            (
+                np.full(3, -np.finfo(float).max),
+                np.full(3, np.finfo(float).max),
+            ),
+            ([-1e308, 0.0, -5.0], [1e308, 1.0, 5.0]),
+        ],
+    )
+    def test_large_bounds_no_overflow(self, bounds):
+        """Test that generate_swarm handles bounds exceeding float max"""
+        pos = P.generate_swarm(n_particles=10, dimensions=3, bounds=bounds)
+        assert pos.shape == (10, 3)
+        assert np.all(np.isfinite(pos))
+        assert (pos >= np.array(bounds[0])).all()
+        assert (pos <= np.array(bounds[1])).all()
+
 
 class TestDiscreteSwarm(object):
     """Test suite for generate_discrete_swarm() method"""
