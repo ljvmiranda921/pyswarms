@@ -78,9 +78,22 @@ def generate_swarm(
             max_bounds = np.repeat(
                 np.array(ub)[np.newaxis, :], n_particles, axis=0
             )
-            pos = center * np.random.uniform(
-                low=min_bounds, high=max_bounds, size=(n_particles, dimensions)
-            )
+            # Scale bounds when max_bounds - min_bounds overflows float64
+            half_min = 0.5 * min_bounds
+            half_max = 0.5 * max_bounds
+            if np.any(half_max - half_min > 0.5 * np.finfo(float).max):
+                samples = 2.0 * np.random.uniform(
+                    low=half_min,
+                    high=half_max,
+                    size=(n_particles, dimensions),
+                )
+                pos = center * np.clip(samples, min_bounds, max_bounds)
+            else:
+                pos = center * np.random.uniform(
+                    low=min_bounds,
+                    high=max_bounds,
+                    size=(n_particles, dimensions),
+                )
     except ValueError:
         msg = "Bounds and/or init_pos should be of size ({},)"
         rep.logger.exception(msg.format(dimensions))
