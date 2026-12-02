@@ -13,7 +13,6 @@ defusedxml==0.6.0
 docutils==0.14
 entrypoints==0.3
 flake8==3.5.0
-future==0.16.0
 idna==2.8
 imagesize==1.1.0
 iniconfig==1.1.1
