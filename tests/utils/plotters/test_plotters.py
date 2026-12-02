@@ -15,6 +15,8 @@ if os.environ.get("DISPLAY", "") == "":
 
 from matplotlib.animation import FuncAnimation
 from matplotlib.axes import SubplotBase
+from mpl_toolkits.mplot3d import Axes3D
+import numpy as np
 
 # Import from pyswarms
 from pyswarms.utils.plotters import (
@@ -50,6 +52,34 @@ def test_plot_contour_return_type(pos_history):
 def test_plot_surface_return_type(pos_history):
     """Tests if the animation function returns the expected type"""
     assert isinstance(plot_surface(pos_history), FuncAnimation)
+
+
+def test_plot_surface_3d_axes(mesher):
+    """Tests if plot_surface attaches a 3D axes with plotted artists to fig"""
+    pos_history_3d = np.random.uniform(size=(5, 4, 3))
+    anim = plot_surface(pos_history_3d, mesher=mesher)
+    fig = anim._fig
+    assert len(fig.axes) == 1
+    assert isinstance(fig.axes[0], Axes3D)
+    assert fig.axes[0].name == "3d"
+    assert len(fig.axes[0].collections) >= 2
+
+
+def test_plot_surface_custom_canvas():
+    """Tests plot_surface with user-supplied 3D and 2D canvases"""
+    pos_history_3d = np.random.uniform(size=(5, 4, 3))
+    fig3d, ax3d = mpl.pyplot.subplots(1, 1, subplot_kw={"projection": "3d"})
+    anim3d = plot_surface(pos_history_3d, canvas=(fig3d, ax3d))
+    assert anim3d._fig is fig3d
+    assert fig3d.axes == [ax3d]
+    assert len(ax3d.collections) >= 1
+
+    fig2d, ax2d = mpl.pyplot.subplots(1, 1)
+    anim2d = plot_surface(pos_history_3d, canvas=(fig2d, ax2d))
+    assert anim2d._fig is fig2d
+    assert len(fig2d.axes) == 1
+    assert isinstance(fig2d.axes[0], Axes3D)
+    assert len(fig2d.axes[0].collections) >= 1
 
 
 def test_mesh_hidden_function_shape(mesher):
