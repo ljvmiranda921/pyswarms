@@ -105,6 +105,10 @@ class Reporter(object):
                     "encoding": "utf8",
                     "maxBytes": 10485760,
                     "backupCount": 20,
+                    # Do not create report.log on import / Reporter()
+                    # construction; open it on the first emitted record,
+                    # so verbose=False runs leave no file behind.
+                    "delay": True,
                 },
             },
             "loggers": {
